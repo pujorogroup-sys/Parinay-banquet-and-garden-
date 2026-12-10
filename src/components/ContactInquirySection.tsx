@@ -1,4 +1,4 @@
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Copy,
@@ -10,7 +10,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { VENUE_CONTACT, VENUE_PRICING, buildWhatsAppUrl } from '../data/venueData';
+import { VENUE_CONTACT, buildWhatsAppUrl } from '../data/venueData';
 
 interface InquiryFormState {
   fullName: string;
@@ -26,6 +26,12 @@ interface FormErrors {
   fullName?: string;
   phone?: string;
   eventDate?: string;
+}
+
+interface ContactInquirySectionProps {
+  preselectedDate?: string;
+  preselectedSpace?: string;
+  selectionNonce?: number;
 }
 
 const INITIAL_FORM: InquiryFormState = {
@@ -79,7 +85,6 @@ function formatInquiryMessage(form: InquiryFormState): string {
     `Preferred Date: ${formattedDate}`,
     `Space Preference: ${form.spacePreference}`,
     `Estimated Guests: ${form.guestCount}`,
-    `Booking Price: ${VENUE_PRICING.bookingPrice} (${VENUE_PRICING.bookingPriceLabel})`,
   ];
 
   if (form.notes.trim()) {
@@ -89,7 +94,11 @@ function formatInquiryMessage(form: InquiryFormState): string {
   return lines.join('\n');
 }
 
-export function ContactInquirySection() {
+export function ContactInquirySection({
+  preselectedDate,
+  preselectedSpace,
+  selectionNonce = 0,
+}: ContactInquirySectionProps) {
   const [form, setForm] = useState<InquiryFormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submittedPayload, setSubmittedPayload] = useState<{
@@ -97,6 +106,36 @@ export function ContactInquirySection() {
     whatsappUrl: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [addressCopied, setAddressCopied] = useState(false);
+  const [prefillNotice, setPrefillNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectionNonce) return;
+
+    const updates: Partial<InquiryFormState> = {};
+    const notices: string[] = [];
+
+    if (preselectedDate) {
+      updates.eventDate = preselectedDate;
+      const readable = new Date(`${preselectedDate}T00:00:00`).toLocaleDateString(
+        'en-IN',
+        { day: 'numeric', month: 'long', year: 'numeric' }
+      );
+      notices.push(`Date pre-filled: ${readable}`);
+    }
+
+    if (preselectedSpace && SPACE_OPTIONS.includes(preselectedSpace)) {
+      updates.spacePreference = preselectedSpace;
+      notices.push(`Space selected: ${preselectedSpace}`);
+    }
+
+    if (Object.keys(updates).length > 0) {
+      setForm((prev) => ({ ...prev, ...updates }));
+      setSubmittedPayload(null);
+      setErrors((prev) => ({ ...prev, eventDate: undefined }));
+      setPrefillNotice(notices.join(' · '));
+    }
+  }, [preselectedDate, preselectedSpace, selectionNonce]);
 
   const todayIso = useMemo(() => new Date().toISOString().split('T')[0], []);
 
@@ -158,11 +197,24 @@ export function ContactInquirySection() {
     }
   };
 
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `${VENUE_CONTACT.brandName}, ${VENUE_CONTACT.address}`
+      );
+      setAddressCopied(true);
+      window.setTimeout(() => setAddressCopied(false), 2500);
+    } catch {
+      setAddressCopied(false);
+    }
+  };
+
   const handleReset = () => {
     setSubmittedPayload(null);
     setForm(INITIAL_FORM);
     setErrors({});
     setCopied(false);
+    setPrefillNotice(null);
   };
 
   const updateField = <K extends keyof InquiryFormState>(
@@ -184,24 +236,30 @@ export function ContactInquirySection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="max-w-2xl mb-14">
-          <p className="text-sm font-medium text-[#8F6A1E] mb-3">
-            Contact &amp; Booking Inquiry
-          </p>
+          <div className="flex items-center gap-3 mb-3">
+            <span
+              className="inline-block w-8 h-px bg-[#C59B3B]"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-medium text-[#8F6A1E]">
+              Contact &amp; Booking Inquiry
+            </p>
+          </div>
           <h2
             id="contact-heading"
-            className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] font-semibold text-[#1B1814] mb-4"
+            className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.1] font-semibold text-[#1B1814] mb-4"
           >
             Inquire Directly on WhatsApp
           </h2>
           <p className="text-base leading-relaxed text-[#5C5347]">
-            Fill out the inquiry form below to forward your booking details directly
-            to WhatsApp ({VENUE_CONTACT.displayPhone}).
+            Fill out the inquiry form below to forward your event date and
+            requirements directly to WhatsApp ({VENUE_CONTACT.displayPhone}).
           </p>
         </div>
 
         {/* 2-Column Balanced Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left Column: Verified Contact Details Only */}
+          {/* Left Column: Verified Contact Details */}
           <aside className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-[#E7DFCE] bg-white p-6 sm:p-8 lg:p-10">
             <div>
               <h3 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-[#1B1814] mb-6">
@@ -236,36 +294,62 @@ export function ContactInquirySection() {
                     <dt className="text-xs font-medium text-[#8F6A1E] mb-1">
                       Address
                     </dt>
-                    <dd className="space-y-1.5">
+                    <dd className="space-y-2">
                       <p className="text-base font-medium text-[#1B1814] leading-relaxed">
                         {VENUE_CONTACT.address}
                       </p>
-                      <a
-                        href={VENUE_CONTACT.googleMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8F6A1E] hover:text-[#765514] underline underline-offset-2"
-                      >
-                        <span>Open in Google Maps</span>
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                        <a
+                          href={VENUE_CONTACT.googleMapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8F6A1E] hover:text-[#765514] underline underline-offset-2 whitespace-nowrap"
+                        >
+                          <span>Open in Google Maps</span>
+                          <ExternalLink
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                          />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={handleCopyAddress}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C5347] hover:text-[#1B1814] transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          {addressCopied ? (
+                            <>
+                              <Check
+                                className="w-3.5 h-3.5 text-[#8F6A1E]"
+                                aria-hidden="true"
+                              />
+                              <span className="text-[#8F6A1E]">
+                                Address Copied
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy
+                                className="w-3.5 h-3.5"
+                                aria-hidden="true"
+                              />
+                              <span>Copy Address</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </dd>
                   </div>
                 </div>
               </dl>
 
-              <div className="mt-8 rounded-lg border border-[#E7DFCE] bg-[#FAF8F4] p-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-xs font-medium text-[#8F6A1E]">
-                    Booking Price
-                  </span>
-                  <span className="font-serif text-3xl font-semibold text-[#1B1814] tabular-nums">
-                    {VENUE_PRICING.bookingPrice}
-                  </span>
-                </div>
-                <p className="text-xs text-[#5C5347] mt-2 leading-relaxed tabular-nums">
-                  Banquet Hall: 150 Seating · Garden Area: 600+ · Total Capacity: 800
-                  · Parking: 100 Bikes
+              {/* Clean Venue Summary Divider Block (No Nested Card) */}
+              <div className="mt-8 pt-6 border-t border-[#E7DFCE]">
+                <p className="text-xs font-medium text-[#8F6A1E]">
+                  Venue Capacity &amp; Parking
+                </p>
+                <p className="text-sm text-[#5C5347] mt-2 leading-relaxed tabular-nums">
+                  Banquet Hall: 150 Seating · Garden Area: 600+ · Total
+                  Capacity: 800 · Parking: 100 Cars · Gate &amp; Parking Guards
                 </p>
               </div>
             </div>
@@ -278,7 +362,10 @@ export function ContactInquirySection() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[#1B1814] bg-[#FAF8F4] hover:bg-[#F3EAD3] border border-[#E7DFCE] rounded-md transition-colors duration-200 whitespace-nowrap"
                 >
-                  <Instagram className="w-4 h-4 text-[#8F6A1E]" aria-hidden="true" />
+                  <Instagram
+                    className="w-4 h-4 text-[#8F6A1E]"
+                    aria-hidden="true"
+                  />
                   <span>Instagram</span>
                 </a>
                 <a
@@ -287,7 +374,10 @@ export function ContactInquirySection() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[#1B1814] bg-[#FAF8F4] hover:bg-[#F3EAD3] border border-[#E7DFCE] rounded-md transition-colors duration-200 whitespace-nowrap"
                 >
-                  <Facebook className="w-4 h-4 text-[#8F6A1E]" aria-hidden="true" />
+                  <Facebook
+                    className="w-4 h-4 text-[#8F6A1E]"
+                    aria-hidden="true"
+                  />
                   <span>Facebook</span>
                 </a>
               </div>
@@ -316,8 +406,8 @@ export function ContactInquirySection() {
                     Forwarding Inquiry to WhatsApp
                   </h3>
                   <p className="text-sm sm:text-base text-[#5C5347]">
-                    Your inquiry is ready for {VENUE_CONTACT.displayPhone}. If WhatsApp
-                    did not open automatically, click the button below.
+                    Your inquiry is ready for {VENUE_CONTACT.displayPhone}. If
+                    WhatsApp did not open automatically, click the button below.
                   </p>
                 </div>
 
@@ -348,12 +438,18 @@ export function ContactInquirySection() {
                   >
                     {copied ? (
                       <>
-                        <Check className="w-4 h-4 text-[#8F6A1E]" aria-hidden="true" />
+                        <Check
+                          className="w-4 h-4 text-[#8F6A1E]"
+                          aria-hidden="true"
+                        />
                         <span>Copied Message</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4 text-[#8F6A1E]" aria-hidden="true" />
+                        <Copy
+                          className="w-4 h-4 text-[#8F6A1E]"
+                          aria-hidden="true"
+                        />
                         <span>Copy Message</span>
                       </>
                     )}
@@ -381,6 +477,14 @@ export function ContactInquirySection() {
                     </span>
                     .
                   </p>
+                  {prefillNotice && (
+                    <p
+                      role="status"
+                      className="mt-2.5 text-xs font-medium text-[#8F6A1E] tabular-nums"
+                    >
+                      {prefillNotice}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -400,13 +504,18 @@ export function ContactInquirySection() {
                       value={form.fullName}
                       onChange={(e) => updateField('fullName', e.target.value)}
                       aria-invalid={Boolean(errors.fullName)}
-                      aria-describedby={errors.fullName ? 'error-name' : undefined}
+                      aria-describedby={
+                        errors.fullName ? 'error-name' : undefined
+                      }
                       className={`w-full rounded-md border px-4 py-3 text-sm text-[#1B1814] bg-white placeholder:text-[#9A8F80] transition-colors focus:border-[#8F6A1E] focus:outline-none ${
                         errors.fullName ? 'border-[#B42318]' : 'border-[#DDD3BE]'
                       }`}
                     />
                     {errors.fullName && (
-                      <p id="error-name" className="mt-1.5 text-xs text-[#B42318]">
+                      <p
+                        id="error-name"
+                        className="mt-1.5 text-xs text-[#B42318]"
+                      >
                         {errors.fullName}
                       </p>
                     )}
@@ -417,7 +526,8 @@ export function ContactInquirySection() {
                       htmlFor="inquiry-phone"
                       className="block text-sm font-medium text-[#1B1814] mb-1.5"
                     >
-                      Mobile / WhatsApp Number <span className="text-[#8F6A1E]">*</span>
+                      Mobile / WhatsApp Number{' '}
+                      <span className="text-[#8F6A1E]">*</span>
                     </label>
                     <input
                       id="inquiry-phone"
@@ -428,13 +538,18 @@ export function ContactInquirySection() {
                       value={form.phone}
                       onChange={(e) => updateField('phone', e.target.value)}
                       aria-invalid={Boolean(errors.phone)}
-                      aria-describedby={errors.phone ? 'error-phone' : undefined}
+                      aria-describedby={
+                        errors.phone ? 'error-phone' : undefined
+                      }
                       className={`w-full rounded-md border px-4 py-3 text-sm text-[#1B1814] bg-white placeholder:text-[#9A8F80] tabular-nums transition-colors focus:border-[#8F6A1E] focus:outline-none ${
                         errors.phone ? 'border-[#B42318]' : 'border-[#DDD3BE]'
                       }`}
                     />
                     {errors.phone && (
-                      <p id="error-phone" className="mt-1.5 text-xs text-[#B42318]">
+                      <p
+                        id="error-phone"
+                        className="mt-1.5 text-xs text-[#B42318]"
+                      >
                         {errors.phone}
                       </p>
                     )}
@@ -478,13 +593,20 @@ export function ContactInquirySection() {
                       value={form.eventDate}
                       onChange={(e) => updateField('eventDate', e.target.value)}
                       aria-invalid={Boolean(errors.eventDate)}
-                      aria-describedby={errors.eventDate ? 'error-date' : undefined}
+                      aria-describedby={
+                        errors.eventDate ? 'error-date' : undefined
+                      }
                       className={`w-full rounded-md border px-4 py-3 text-sm text-[#1B1814] bg-white tabular-nums transition-colors focus:border-[#8F6A1E] focus:outline-none ${
-                        errors.eventDate ? 'border-[#B42318]' : 'border-[#DDD3BE]'
+                        errors.eventDate
+                          ? 'border-[#B42318]'
+                          : 'border-[#DDD3BE]'
                       }`}
                     />
                     {errors.eventDate && (
-                      <p id="error-date" className="mt-1.5 text-xs text-[#B42318]">
+                      <p
+                        id="error-date"
+                        className="mt-1.5 text-xs text-[#B42318]"
+                      >
                         {errors.eventDate}
                       </p>
                     )}
@@ -502,7 +624,9 @@ export function ContactInquirySection() {
                     <select
                       id="inquiry-space"
                       value={form.spacePreference}
-                      onChange={(e) => updateField('spacePreference', e.target.value)}
+                      onChange={(e) =>
+                        updateField('spacePreference', e.target.value)
+                      }
                       className="w-full rounded-md border border-[#DDD3BE] px-4 py-3 text-sm text-[#1B1814] bg-white transition-colors focus:border-[#8F6A1E] focus:outline-none"
                     >
                       {SPACE_OPTIONS.map((option) => (
@@ -523,7 +647,9 @@ export function ContactInquirySection() {
                     <select
                       id="inquiry-guests"
                       value={form.guestCount}
-                      onChange={(e) => updateField('guestCount', e.target.value)}
+                      onChange={(e) =>
+                        updateField('guestCount', e.target.value)
+                      }
                       className="w-full rounded-md border border-[#DDD3BE] px-4 py-3 text-sm text-[#1B1814] bg-white transition-colors focus:border-[#8F6A1E] focus:outline-none"
                     >
                       {GUEST_RANGES.map((range) => (
@@ -574,7 +700,9 @@ export function ContactInquirySection() {
         <div className="mt-8 rounded-xl border border-[#E7DFCE] bg-white overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-[#E7DFCE]">
             <div>
-              <p className="text-xs font-medium text-[#8F6A1E]">Venue Location</p>
+              <p className="text-xs font-medium text-[#8F6A1E]">
+                Venue Location
+              </p>
               <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#1B1814]">
                 {VENUE_CONTACT.brandName} · {VENUE_CONTACT.address}
               </h3>
@@ -587,7 +715,10 @@ export function ContactInquirySection() {
             >
               <MapPin className="w-4 h-4 text-[#8F6A1E]" aria-hidden="true" />
               <span>Get Directions</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#8F6A1E]" aria-hidden="true" />
+              <ExternalLink
+                className="w-3.5 h-3.5 text-[#8F6A1E]"
+                aria-hidden="true"
+              />
             </a>
           </div>
           <div className="w-full h-72 sm:h-80 bg-[#FAF8F4]">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, MessageCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   FAQ_ITEMS,
   VENUE_CONTACT,
@@ -46,25 +47,32 @@ export function FaqSection() {
         {/* Section Heading & Filter Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
-            <p className="text-sm font-medium text-[#8F6A1E] mb-3">
-              Frequently Asked Questions
-            </p>
+            <div className="flex items-center gap-3 mb-3">
+              <span
+                className="inline-block w-8 h-px bg-[#C59B3B]"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-[#8F6A1E]">
+                Frequently Asked Questions
+              </p>
+            </div>
             <h2
               id="faq-heading"
-              className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] font-semibold text-[#1B1814] mb-3"
+              className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.1] font-semibold text-[#1B1814] mb-3"
             >
               Banquet Rules, Catering &amp; Booking Guide
             </h2>
             <p className="text-base leading-relaxed text-[#5C5347]">
-              Answers to common questions about venue capacity, catering policies,
-              and booking timelines at {VENUE_CONTACT.brandName}.
+              Clear answers about venue capacity, 100-car parking, security
+              guards, catering policies, and booking timelines at{' '}
+              {VENUE_CONTACT.brandName}.
             </p>
           </div>
 
           <div
             role="tablist"
             aria-label="Filter frequently asked questions"
-            className="flex items-center gap-1 p-1 bg-[#FAF8F4] border border-[#E7DFCE] rounded-lg overflow-x-auto max-w-full"
+            className="flex items-center gap-1 p-1 bg-[#FAF8F4] border border-[#E7DFCE] rounded-lg overflow-x-auto no-scrollbar max-w-full"
           >
             {FAQ_CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -89,11 +97,12 @@ export function FaqSection() {
         </div>
 
         {/* Accordion List */}
-        <div className="rounded-xl border border-[#E7DFCE] bg-white divide-y divide-[#E7DFCE]">
-          {visibleItems.map((item) => {
+        <div className="rounded-xl border border-[#E7DFCE] bg-white divide-y divide-[#E7DFCE] overflow-hidden">
+          {visibleItems.map((item, idx) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
             const triggerId = `faq-trigger-${item.id}`;
+            const numberLabel = String(idx + 1).padStart(2, '0');
 
             return (
               <div key={item.id}>
@@ -104,11 +113,13 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="w-full flex items-center justify-between gap-4 px-6 py-5 sm:px-8 sm:py-6 text-left hover:bg-[#FAF8F4] transition-colors duration-200 cursor-pointer"
+                    className={`w-full flex items-center justify-between gap-4 px-6 py-5 sm:px-8 sm:py-6 text-left transition-colors duration-200 cursor-pointer ${
+                      isOpen ? 'bg-[#FAF8F4]/70' : 'hover:bg-[#FAF8F4]'
+                    }`}
                   >
                     <div className="space-y-1 pr-2">
-                      <span className="block text-xs font-medium text-[#8F6A1E]">
-                        {item.category}
+                      <span className="block text-xs font-medium text-[#8F6A1E] tabular-nums">
+                        {numberLabel}. · {item.category}
                       </span>
                       <span className="block font-serif text-xl sm:text-[1.4rem] font-semibold leading-snug text-[#1B1814]">
                         {item.question}
@@ -123,17 +134,24 @@ export function FaqSection() {
                   </button>
                 </h3>
 
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  hidden={!isOpen}
-                  className="px-6 pb-6 sm:px-8 sm:pb-7 bg-[#FAF8F4]/60"
-                >
-                  <p className="text-sm sm:text-base leading-relaxed text-[#5C5347] max-w-3xl tabular-nums">
-                    {item.answer}
-                  </p>
-                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                      className="px-6 pb-6 sm:px-8 sm:pb-7 bg-[#FAF8F4]/70"
+                    >
+                      <p className="text-sm sm:text-base leading-relaxed text-[#5C5347] max-w-3xl tabular-nums">
+                        {item.answer}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
@@ -142,12 +160,12 @@ export function FaqSection() {
         {/* Direct WhatsApp Clarification Bar */}
         <div className="mt-8 rounded-xl border border-[#E7DFCE] bg-[#FAF8F4] px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-serif text-xl font-semibold text-[#1B1814]">
+            <p className="font-serif text-xl sm:text-2xl font-semibold text-[#1B1814]">
               Have another question about your event date?
             </p>
             <p className="text-sm text-[#5C5347] mt-0.5 tabular-nums">
-              Message our team directly on WhatsApp ({VENUE_CONTACT.displayPhone}) for
-              exact rules and availability.
+              Message our team directly on WhatsApp ({VENUE_CONTACT.displayPhone}
+              ) for exact rules, visit timings, and availability.
             </p>
           </div>
           <a

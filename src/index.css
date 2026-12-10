@@ -20,6 +20,8 @@
     color: var(--color-ink);
     background-color: #ffffff;
     scroll-padding-top: 5.5rem;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, .font-display {
@@ -28,9 +30,19 @@
   }
 
   :focus-visible {
-    outline: 2px solid #9A7324;
+    outline: 2px solid #8F6A1E;
     outline-offset: 2px;
   }
+}
+
+/* Subtle horizontal scrollbar hiding for compact thumbnail/tab strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

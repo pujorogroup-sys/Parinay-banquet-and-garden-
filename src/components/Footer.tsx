@@ -1,11 +1,10 @@
 import { Facebook, Instagram, MessageCircle, Phone } from 'lucide-react';
-import { VENUE_CONTACT, VENUE_LOGO_SRC, VENUE_PRICING, buildWhatsAppUrl } from '../data/venueData';
+import { VENUE_CONTACT, VENUE_LOGO_SRC, buildWhatsAppUrl } from '../data/venueData';
 
 const QUICK_LINKS = [
   { label: 'Home', href: '#top' },
   { label: 'Features', href: '#features' },
   { label: 'Gallery', href: '#gallery' },
-  { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -31,7 +30,7 @@ export function Footer() {
             </a>
             <p className="text-sm leading-relaxed text-[#5C5347] max-w-sm">
               {VENUE_CONTACT.address} · 150 Banquet Hall Seating · 600+ Garden Area ·
-              800 Total Capacity · 100 Bikes Parking.
+              800 Total Capacity · 100 Cars Parking.
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-2.5">
               <a
@@ -116,9 +115,6 @@ export function Footer() {
                 >
                   {VENUE_CONTACT.displayPhone}
                 </a>
-              </p>
-              <p className="text-xs text-[#8F6A1E] pt-1 tabular-nums">
-                Booking Price: {VENUE_PRICING.bookingPrice}
               </p>
             </address>
           </div>

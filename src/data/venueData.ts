@@ -17,23 +17,45 @@ export const VENUE_CONTACT = {
   },
 };
 
-export const VENUE_PRICING = {
-  bookingPrice: '₹1,61,000',
-  bookingPriceLabel: '1 Lakh 61 Thousand',
-  packageTitle: 'Venue Booking Price',
-  inclusions: [
-    'Banquet Hall — 150 Guests Seating',
-    'Garden Area — 600+ Guests Space',
-    'Total Capacity — 800 Guests',
-    '100 Bikes Parking with Gate & Parking Guards',
-    'Clean Environment & Smooth Decoration',
-  ],
-};
 
 export const HERO_IMAGE = {
   src: '/assets/aistudio/IMG-20260519-WA0014_e0c70bed.jpg',
   alt: 'Parinay Banquet & Garden illuminated evening lawn and banquet hall facade in Paschim Puri, Sikandra, Agra',
 };
+
+export interface HeroSlide {
+  src: string;
+  alt: string;
+  title: string;
+  caption: string;
+}
+
+export const HERO_SLIDES: HeroSlide[] = [
+  {
+    src: '/assets/aistudio/IMG-20260519-WA0014_e0c70bed.jpg',
+    alt: 'Parinay Banquet & Garden illuminated evening lawn and banquet hall facade in Paschim Puri, Sikandra, Agra',
+    title: 'Evening Garden Lawn',
+    caption: '600+ Guests Open-Air Garden · 800 Total Capacity',
+  },
+  {
+    src: '/assets/aistudio/IMG-20260519-WA0011_9808f385.jpg',
+    alt: 'Parinay Banquet Hall interior with chandelier, floral stage, and 150 guest seating',
+    title: 'Grand Banquet Hall',
+    caption: '150 Guests Indoor Seating · Smooth Decoration',
+  },
+  {
+    src: '/assets/aistudio/IMG-20260519-WA0022_0dc51e43.jpg',
+    alt: 'Parinay Banquet & Garden illuminated night facade and main arched entrance',
+    title: 'Illuminated Main Elevation',
+    caption: 'Paschim Puri, Sikandra, Agra · Gate & Parking Guards',
+  },
+  {
+    src: '/assets/aistudio/IMG-20260519-WA0019_385f2268.jpg',
+    alt: 'Covered veranda corridor with floral glass ceiling and round dining tables',
+    title: 'Botanical Glass-Roof Veranda',
+    caption: 'Clean Environment · 100 Cars Parking Space',
+  },
+];
 
 export interface VenueHighlight {
   value: string;
@@ -58,9 +80,9 @@ export const VENUE_HIGHLIGHTS: VenueHighlight[] = [
     detail: 'Banquet & garden combined',
   },
   {
-    value: '100 Bikes',
+    value: '100 Cars',
     label: 'Parking Space',
-    detail: 'Dedicated bike parking',
+    detail: 'Dedicated car parking',
   },
 ];
 
@@ -106,10 +128,10 @@ export const VENUE_FEATURES: VenueFeature[] = [
   {
     number: '04.',
     title: 'Parking & Guard Facility',
-    subtitle: '100 Bikes Parking · Gate & Parking Guards',
+    subtitle: '100 Cars Parking · Gate & Parking Guards',
     description:
-      'Dedicated parking space for 100 bikes with guard facility available both at the main gate and inside the parking area for safe, organized guest arrival.',
-    specs: '100 Bikes Parking · Main Gate Guard · Parking Guard',
+      'Dedicated parking space for 100 cars with guard facility available both at the main gate and inside the parking area for safe, organized guest arrival.',
+    specs: '100 Cars Parking · Main Gate Guard · Parking Guard',
   },
   {
     number: '05.',
@@ -281,7 +303,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'Banquet Rules',
     question: 'Are parking space and security guard facilities available at the venue?',
     answer:
-      'Yes, dedicated parking space for 100 bikes is available at Parinay Banquet & Garden in Paschim Puri, Sikandra, Agra, with guard facility provided both at the main gate and in the parking area for guest safety.',
+      'Yes, dedicated parking space for 100 cars is available at Parinay Banquet & Garden in Paschim Puri, Sikandra, Agra, with guard facility provided both at the main gate and in the parking area for guest safety.',
   },
   {
     id: 'sound-decor-rules',
@@ -305,11 +327,11 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Catering access and setup handover timings are scheduled in advance according to your function slot (daytime or evening). Our management team confirms exact entry and teardown timings when you lock your date.',
   },
   {
-    id: 'booking-price-inclusions',
+    id: 'booking-inclusions',
     category: 'Booking',
-    question: 'What is the venue booking price and how do I confirm my date?',
+    question: 'What is included in a venue booking and how do I confirm my date?',
     answer:
-      'The venue booking price is ₹1,61,000 (1 Lakh 61 Thousand), covering the 150-seating Banquet Hall, 600+ guest Garden Area (800 total capacity), and 100-bike parking space. Submit the inquiry form below or message us directly on WhatsApp (+91 90685 77111) to check date availability.',
+      'Venue booking covers the 150-seating Banquet Hall, 600+ guest Garden Area (800 total capacity), and 100-car parking space with gate & parking guards. Submit the inquiry form below or message us directly on WhatsApp (+91 90685 77111) to check date availability and receive booking details.',
   },
   {
     id: 'booking-timeline',

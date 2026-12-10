@@ -1,14 +1,45 @@
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
-  HERO_IMAGE,
+  GALLERY_ITEMS,
+  HERO_SLIDES,
   VENUE_CONTACT,
   VENUE_HIGHLIGHTS,
-  VENUE_PRICING,
 } from '../data/venueData';
 import { VenueImage } from './VenueImage';
 import { AuspiciousCountdown } from './AuspiciousCountdown';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onSelectDate?: (dateIsoDay: string) => void;
+}
+
+export function HeroSection({ onSelectDate }: HeroSectionProps) {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const currentSlide = HERO_SLIDES[activeSlide];
+
+  const handlePrevSlide = () => {
+    setActiveSlide(
+      (prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
+    );
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
   return (
     <section id="top" className="bg-white">
       {/* Main Hero Canvas */}
@@ -16,34 +47,46 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Editorial Copy Column */}
           <div className="lg:col-span-5 flex flex-col justify-center">
-            <p className="text-sm text-[#8F6A1E] font-medium mb-4">
-              {VENUE_CONTACT.address}
-            </p>
+            <div className="flex items-center gap-3 mb-5">
+              <span
+                className="inline-block w-8 h-px bg-[#C59B3B]"
+                aria-hidden="true"
+              />
+              <p className="text-sm text-[#8F6A1E] font-medium">
+                {VENUE_CONTACT.address}
+              </p>
+            </div>
 
-            <h1 className="font-serif text-[clamp(2.4rem,4.3vw,3.9rem)] leading-[1.08] font-semibold tracking-tight text-[#1B1814] mb-5">
-              Parinay Banquet &amp; Garden
+            <h1 className="font-serif text-[clamp(2.5rem,4.5vw,4.1rem)] leading-[1.05] font-semibold tracking-tight text-[#1B1814] mb-5">
+              Parinay Banquet{' '}
+              <span className="italic font-medium text-[#8F6A1E]">
+                &amp; Garden
+              </span>
             </h1>
 
             <p className="text-base sm:text-[17px] leading-relaxed text-[#5C5347] mb-6 max-w-xl">
-              Banquet hall with 150-guest seating and a 600+ guest garden area (800
-              total capacity) featuring 100-bike parking, dedicated gate &amp; parking
-              guards, a clean environment, and smooth decoration in Paschim Puri,
-              Sikandra, Agra.
+              An expansive wedding and celebration venue in Agra combining a
+              150-guest indoor banquet hall and a 600+ guest open-air garden
+              lawn, supported by 100-car parking and dedicated security.
             </p>
 
-            {/* Transparent Booking Price Callout */}
-            <div className="mb-8 py-4 border-y border-[#E7DFCE] flex items-baseline justify-between gap-4">
-              <div>
-                <p className="text-xs font-medium text-[#8F6A1E]">
-                  {VENUE_PRICING.packageTitle}
-                </p>
-                <p className="text-xs text-[#5C5347] mt-0.5">
-                  {VENUE_PRICING.bookingPriceLabel}
-                </p>
-              </div>
-              <p className="font-serif text-3xl sm:text-[2.1rem] font-semibold text-[#1B1814] tabular-nums whitespace-nowrap shrink-0">
-                {VENUE_PRICING.bookingPrice}
-              </p>
+            {/* Unboxed Key Venue Assurances */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#5C5347] py-4 mb-7 border-y border-[#E7DFCE]">
+              <span className="text-[#1B1814] font-medium">
+                Gate &amp; Parking Guards
+              </span>
+              <span className="text-[#C59B3B]" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-[#1B1814] font-medium">
+                Clean Environment
+              </span>
+              <span className="text-[#C59B3B]" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-[#1B1814] font-medium">
+                Smooth Decoration
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-5">
@@ -57,38 +100,85 @@ export function HeroSection() {
 
               <a
                 href="#gallery"
-                className="inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-[#1B1814] hover:text-[#8F6A1E] border-b border-[#C59B3B]/60 hover:border-[#8F6A1E] transition-colors duration-200 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-[#1B1814] hover:text-[#8F6A1E] border-b border-[#C59B3B]/60 hover:border-[#8F6A1E] transition-colors duration-200 whitespace-nowrap shrink-0 tabular-nums"
               >
-                View Gallery
+                Explore {GALLERY_ITEMS.length} Venue Photos
               </a>
             </div>
           </div>
 
-          {/* Dominant 16:9 Venue Photograph */}
+          {/* Dominant 16:9 Interactive Venue Showcase */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E7DFCE] bg-[#FAF8F4]">
-              <VenueImage
-                src={HERO_IMAGE.src}
-                alt={HERO_IMAGE.alt}
-                priority
-                fallbackTitle="Parinay Banquet & Garden"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-[1.02]"
-              />
+            <div
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              onFocus={() => setIsPaused(true)}
+              onBlur={() => setIsPaused(false)}
+              className="group relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E7DFCE] bg-[#FAF8F4]"
+            >
+              {HERO_SLIDES.map((slide, index) => (
+                <div
+                  key={slide.src}
+                  aria-hidden={index !== activeSlide}
+                  className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                    index === activeSlide
+                      ? 'opacity-100 z-10'
+                      : 'opacity-0 z-0 pointer-events-none'
+                  }`}
+                >
+                  <VenueImage
+                    src={slide.src}
+                    alt={slide.alt}
+                    priority={index === 0}
+                    fallbackTitle={slide.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+
+              {/* Measured Scrim for Crisp Readability */}
               <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"
                 aria-hidden="true"
               />
-              <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-white/95">
-                <span className="font-medium tracking-wide">
-                  {VENUE_CONTACT.brandName} · {VENUE_CONTACT.address}
-                </span>
-                <span className="text-white/90 tabular-nums">
-                  800 Total Capacity · {VENUE_PRICING.bookingPrice}
-                </span>
+
+              {/* Bottom Caption & Slide Controls */}
+              <div className="absolute bottom-3.5 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5 z-30 flex items-end justify-between gap-4">
+                <div className="min-w-0 text-white">
+                  <p className="font-serif text-lg sm:text-xl font-semibold leading-tight truncate">
+                    {currentSlide.title}
+                  </p>
+                  <p className="text-xs sm:text-sm text-white/85 mt-0.5 tabular-nums truncate">
+                    {currentSlide.caption}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-medium text-white/90 tabular-nums mr-1">
+                    {String(activeSlide + 1).padStart(2, '0')} /{' '}
+                    {String(HERO_SLIDES.length).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    aria-label="Previous venue highlight photo"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-black/45 hover:bg-black/70 border border-white/25 text-white transition-colors duration-150 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    aria-label="Next venue highlight photo"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-black/45 hover:bg-black/70 border border-white/25 text-white transition-colors duration-150 cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
 
-            <AuspiciousCountdown />
+            <AuspiciousCountdown onSelectDate={onSelectDate} />
           </div>
         </div>
       </div>
